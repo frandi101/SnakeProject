@@ -3,14 +3,30 @@
 
 #define WIDTH 55
 #define HEIGHT 22
+#define INITIAL_LENGTH 3
+#define MAX_LEN (WIDTH * HEIGHT) 
 
 #define BOARD_WIDTH (WIDTH + 2)
 #define BOARD_HEIGHT (HEIGHT + 2)
 
 #define BORDER '#'
+#define HEAD_CHAR '@'
+#define BODY_CHAR 'o'
 
 int board_top = 0;
 int board_left = 0;
+
+struct Point {
+    int x, y;
+};
+
+enum Direction{ UP, DOWN, LEFT, RIGHT };
+
+struct Snake {
+    struct Point body[MAX_LEN];
+    int length;
+    enum Direction dir;
+};
 
 int setup_board(void){
 
@@ -19,7 +35,28 @@ int setup_board(void){
     //}
     board_top = (LINES - BOARD_HEIGHT) / 2;
     board_left = (COLS - BOARD_WIDTH) / 2;
-    return 1;
+  
+}
+
+void init_snake(struct Snake *snake){
+    int i;
+    snake -> length = INITIAL_LENGTH;
+    snake -> dir = RIGHT;
+
+    for(i=0; i < snake -> length; i++){
+        snake -> body[i].x = WIDTH / 2-1;
+        snake -> body[i].y = HEIGHT / 2;
+    }
+}
+
+void draw_snake(const struct Snake *snake){
+    int i;
+
+    for(i=0; i < snake -> length; i++){
+        char ch = (i==0) ? HEAD_CHAR : BODY_CHAR;
+        mvaddch(board_top + 1 + snake -> body[i].y, board_left + 1 +
+        snake -> body[i].x, ch);
+    }
 
 }
 
@@ -37,18 +74,19 @@ void draw_border(void){
 
 }
 
-void draw_board(void){
+void draw_board(const struct Snake *snake){
     erase();
     draw_border();
+    draw_snake(snake);
     mvprintw(board_top + BOARD_HEIGHT + 1, board_left, "TEST");
     refresh();
 
 }
 
 
+int main (void){
 
-int main (){
-
+    struct Snake snake;
     initscr();
     cbreak();
     noecho();
@@ -60,7 +98,8 @@ int main (){
         fprintf(stderr, "Terminal not large enough");
         return 1;
     }
-    draw_board();
+    init_snake(&snake);
+    draw_board(&snake);
     getch();
 
     endwin();
