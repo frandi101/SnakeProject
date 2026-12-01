@@ -19,17 +19,17 @@
 int board_top = 0;
 int board_left = 0;
 
-struct Point {
-    int x, y;
-};
+// struct Point {
+//     int x, y;
+// };
 
-enum Direction{ UP, DOWN, LEFT, RIGHT };
+// enum Direction{ UP, DOWN, LEFT, RIGHT };
 
-struct Snake {
-    struct Point body[MAX_LEN];
-    int length;
-    enum Direction dir;
-};
+// struct Snake {
+//     struct Point body[MAX_LEN];
+//     int length;
+//     enum Direction dir;
+// };
 
 int setup_board(void){
 
