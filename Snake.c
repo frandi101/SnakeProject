@@ -20,8 +20,8 @@
 
 int board_top = 0;
 int board_left = 0;
-init foodX = 13;
-init foodY = 7;
+int foodX = 13;
+int foodY = 7;
 
 // struct Point {
 //     int x, y;
@@ -199,4 +199,3 @@ int main (void){
                 printf("GameOver\n");
         }
     return 0;
-}
