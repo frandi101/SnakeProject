@@ -18,6 +18,8 @@
 
 int board_top = 0;
 int board_left = 0;
+init foodX = 13;
+init foodY = 7;
 
 // struct Point {
 //     int x, y;
@@ -126,7 +128,9 @@ void draw_board(const struct Snake *snake){
     erase();
     draw_border();
     draw_snake(snake);
-    mvprintw(board_top + BOARD_HEIGHT + 1, board_left, "TEST");
+    
+    mvaddch(board_top + 1 + foodY, board_left + 1 + foodX, '*'); //Display the food. 
+    // mvprintw(board_top + BOARD_HEIGHT + 1, board_left, "TEST");
     refresh();
 
 }
