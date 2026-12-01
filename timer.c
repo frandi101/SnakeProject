@@ -5,7 +5,7 @@
 
 int checkWin(time_t startTime) { 
   
-  if(difftime(time(NULL), startTime) >25) {
+  if(difftime(time(NULL), startTime) >= 25) {
     return 1;
   }
 
