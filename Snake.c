@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <ncurses.h>
+#include "timer.h"
+
 
 #define WIDTH 55
 #define HEIGHT 22
@@ -145,6 +147,8 @@ int main (void){
     struct Snake snake;
     int running = 1;
     init_game(&snake);
+    int won = 0;
+    time_t startTime;
 
     if(!setup_board()){
         endwin();
@@ -153,6 +157,7 @@ int main (void){
     }
 
     init_snake(&snake);
+    startTime = time(NULL);
     while(running){
         draw_board(&snake);
         napms(GAME_SPEED_MS);
@@ -160,11 +165,17 @@ int main (void){
         update_snake(&snake);
         if(hit_wall(&snake)){
             running = 0;
+            else if (checkWin(startTime)) {
+                won = 1;
+                running = 0
         }
         //getch();
 
     }
 
     endwin();
+        if (won) {
+            printf("Congrats! You survived for 25seconds!\n);
+                }
     return 0;
 }
