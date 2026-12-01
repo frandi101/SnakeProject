@@ -164,6 +164,7 @@ int main (void){
         update_snake(&snake);
         if(hit_wall(&snake)){
             running = 0;
+        }
             else if (checkWin(startTime)) {
                 won = 1;
                 running = 0;
