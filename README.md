@@ -1,9 +1,3 @@
-#include <stdio.h>
-#include <stdlib.h>
+SNAKE GAME Systems Programming Project 
 
-
-struct coordinate {
-  int x;
-  int y;
-  int direction;
-}
+This project is a Snake Game development in C using ncurses library for our System Programming class at Central University.
