@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <ncurses.h>
-#include "timer.h"
+#include "growth.h"
 
 
 #define WIDTH 55
