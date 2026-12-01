@@ -146,7 +146,6 @@ int main (void){
 
     struct Snake snake;
     int running = 1;
-    init_game(&snake);
     int won = 0;
     time_t startTime;
 
@@ -167,7 +166,7 @@ int main (void){
             running = 0;
             else if (checkWin(startTime)) {
                 won = 1;
-                running = 0
+                running = 0;
         }
         //getch();
 
@@ -175,7 +174,10 @@ int main (void){
 
     endwin();
         if (won) {
-            printf("Congrats! You survived for 25seconds!\n);
-                }
+            printf("Congrats! You survived for 25seconds!\n");
+        }
+        else {
+                printf("GameOver\n");
+        }
     return 0;
 }
