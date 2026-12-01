@@ -153,7 +153,7 @@ int main (void){
     struct Snake snake;
     int running = 1;
     int won = 0;
-    init_game == 0;
+    init_game();
 
     if(!setup_board()){
         endwin();
