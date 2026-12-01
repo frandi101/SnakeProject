@@ -2,34 +2,42 @@
 // Snake movement and keyboard controls
 
 #include <ncurses.h>
+#include "snake.h"
 
-void changedirection(int key) {
+int handle_input(struct Snake * snake) {
+  int key = getch();
+
   switch (key) {
     case KEY_UP:
-    case "w":
-        if (direction != DOWN)
-          direction = UP;
+    case 'w':
+        if (snake->dir != DOWN)
+            snake->dir = UP;
         break;
 
-case KEY_DOWN;
-case "s":
-  if (direction != UP)
-    direction = DOWN;
+case KEY_DOWN:
+case 's':
+  if (snake->dir != UP)
+      snake->dir = DOWN;
   break;
 
 case KEY_LEFT;
-case "a": 
-if (direction !=RIGHT)
-  direction = LEFT;
-break; 
+case 'a': 
+  if (snake->dir !=RIGHT)
+      snake->dir = LEFT;
+  break; 
 
 case KEY_RIGHT: 
-case "d": 
-if (direction !=LEFT) 
-  direction = RIGHT;
-break; 
+case 'd': 
+  if (snake->dir !=LEFT) 
+      snake->dir = RIGHT;
+  break; 
+
+case 'q':
+  return 0;
   
   }
+
+  return 1;
 
 }
 
