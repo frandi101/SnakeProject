@@ -51,7 +51,7 @@ void init_snake(struct Snake *snake){
     snake -> dir = RIGHT;
 
     for(i=0; i < snake -> length; i++){
-        snake -> body[i].x = WIDTH / 2-1;
+        snake -> body[i].x = WIDTH / 2 - 1 - i;
         snake -> body[i].y = HEIGHT / 2;
     }
 }
@@ -153,6 +153,7 @@ int main (void){
     struct Snake snake;
     int running = 1;
     int won = 0;
+    init_game == 0;
 
     if(!setup_board()){
         endwin();
@@ -190,6 +191,8 @@ int main (void){
 
         }
         //getch();
+    }
+
 
     endwin();
         if (won) {
@@ -199,3 +202,4 @@ int main (void){
                 printf("GameOver\n");
         }
     return 0;
+}
