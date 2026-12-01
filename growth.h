@@ -1,5 +1,6 @@
 // This file will allow snake.c and movemnt.c to share the same structure
 
+#ifndef GROWTH_H
 #define GROWTH_H
 
 #define WIDTH 55
@@ -15,10 +16,19 @@ struct Point {
     int x, y;
 };
 
-void place_food(const struct Snake *snake, struct Point *food);
-int ate_food(const struct Snake *snake, struct Point *food);
+enum Direction {
+    UP, DOWN, LEFT, RIGHT
+};
+
+struct Snake {
+    struct Point body[MAX_LEN];
+    int length;
+    enum Direction dir;
+};
+
+
 void grow_snake(struct Snake *snake, struct Point oldTail);
-int hit_self((struct Snake *snake);
-int_checkWin((struct Snake *snake);
+
+int_checkWin(const struct Snake *snake);
 
 #endif
