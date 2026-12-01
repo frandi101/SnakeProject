@@ -4,7 +4,8 @@
 #define WIDTH 55
 #define HEIGHT 22
 #define INITIAL_LENGTH 3
-#define MAX_LEN (WIDTH * HEIGHT) 
+#define MAX_LEN (WIDTH * HEIGHT)
+#define GAME_SPEED_MS 100
 
 #define BOARD_WIDTH (WIDTH + 2)
 #define BOARD_HEIGHT (HEIGHT + 2)
@@ -35,7 +36,7 @@ int setup_board(void){
     //}
     board_top = (LINES - BOARD_HEIGHT) / 2;
     board_left = (COLS - BOARD_WIDTH) / 2;
-  
+    return 1;
 }
 
 void init_snake(struct Snake *snake){
@@ -60,6 +61,51 @@ void draw_snake(const struct Snake *snake){
 
 }
 
+int handle_input(struct Snake *snake){
+    int k = getch();
+    flushinp();
+
+    switch(k){
+        case KEY_UP:
+        case 'w':
+            if(snake -> dir != DOWN) snake -> dir = UP;
+            break;
+        case KEY_DOWN:
+        case 's':
+            if(snake -> dir != UP) snake -> dir = DOWN;
+            break;
+        case KEY_LEFT:
+        case 'a':
+            if(snake -> dir != RIGHT) snake -> dir = LEFT;
+            break;
+        case KEY_RIGHT:
+        case 'd':
+            if(snake -> dir != LEFT) snake -> dir = RIGHT;
+            break;
+        case 'q':
+            return 0;
+    }
+    return 1;
+}
+
+void update_snake(struct Snake *snake){
+
+    for(int i = snake -> length - 1; i > 0; i--){
+        snake -> body[i] = snake -> body[i-1];
+    }
+    switch(snake -> dir){
+        case UP : snake -> body[0].y--; break;
+        case DOWN : snake -> body[0].y++; break;
+        case LEFT : snake -> body[0].x--; break;
+        case RIGHT : snake -> body[0].x++; break;
+    }
+}
+
+int hit_wall(const struct Snake *snake){
+    return snake->body[0].x < 0 || snake -> body[0].x >= WIDTH ||
+        snake -> body[0].y < 0 || snake -> body[0].y >= HEIGHT;
+}
+
 void draw_border(void){
     int row, col;
 
@@ -73,7 +119,7 @@ void draw_border(void){
     }
 
 }
-
+/* This clears the screen and */
 void draw_board(const struct Snake *snake){
     erase();
     draw_border();
@@ -82,25 +128,42 @@ void draw_board(const struct Snake *snake){
     refresh();
 
 }
-
-
-int main (void){
-
-    struct Snake snake;
+/*  */
+void init_game(){
     initscr();
     cbreak();
     noecho();
     curs_set(0);
     keypad(stdscr, TRUE);
+    nodelay(stdscr, TRUE);
+}
+
+
+
+int main (void){
+
+    struct Snake snake;
+    int running = 1;
+    init_game(&snake);
 
     if(!setup_board()){
         endwin();
         fprintf(stderr, "Terminal not large enough");
         return 1;
     }
+
     init_snake(&snake);
-    draw_board(&snake);
-    getch();
+    while(running){
+        draw_board(&snake);
+        napms(GAME_SPEED_MS);
+        running = handle_input(&snake);
+        update_snake(&snake);
+        if(hit_wall(&snake)){
+            running = 0;
+        }
+        //getch();
+
+    }
 
     endwin();
     return 0;
