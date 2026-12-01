@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <ncurses.h>
 #include "growth.h"
+#include <stdlib.h>
+#include <time.h>
 
 
 #define WIDTH 55
@@ -159,22 +161,35 @@ int main (void){
     }
 
     init_snake(&snake);
+    srand (time(NULL));
     
     while(running){
         draw_board(&snake);
         napms(GAME_SPEED_MS);
         running = handle_input(&snake);
+
+        struct Point oldTail = snake.body[snake.length - 1];
+        
         update_snake(&snake);
         if(hit_wall(&snake)){
             running = 0;
         }
-            else if (checkWin(&snake)) {
+        else if (snake.body[0].x == foodX && snake.body[0].y == foodY) {
+
+            grow_snake(&snake, oldTail);
+
+            if(checkWin(&snake)) {
                 won = 1;
                 running = 0;
         }
-        //getch();
 
-    }
+            else {
+                foodX = rand() % WIDTH;
+                foodY = rand() % HEIGHT;
+            }
+
+        }
+        //getch();
 
     endwin();
         if (won) {
