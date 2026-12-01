@@ -147,7 +147,6 @@ int main (void){
     struct Snake snake;
     int running = 1;
     int won = 0;
-    time_t startTime;
 
     if(!setup_board()){
         endwin();
@@ -156,7 +155,7 @@ int main (void){
     }
 
     init_snake(&snake);
-    startTime = time(NULL);
+    
     while(running){
         draw_board(&snake);
         napms(GAME_SPEED_MS);
@@ -165,7 +164,7 @@ int main (void){
         if(hit_wall(&snake)){
             running = 0;
         }
-            else if (checkWin(startTime)) {
+            else if (checkWin(&snake)) {
                 won = 1;
                 running = 0;
         }
