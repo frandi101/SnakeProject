@@ -1,0 +1,18 @@
+//Snake growth 
+
+#include "growth.h"
+
+void grow_snake((struct Snake *snake, struct Point oldTail) {
+  if (snake->length < MAX_LEN) {
+    snake->body[snake->length] = oldTail;
+    snake->length++;
+  }
+
+}
+
+int checkWin(const struct Snake *snake) {
+  if (snake->length >=79) {
+    return 1;
+  }
+return 0;
+}
