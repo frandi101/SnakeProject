@@ -3,14 +3,15 @@
 #ifndef GROWTH_H
 #define GROWTH_H
 
-#define WIDTH 45
+#define WIDTH 30
 #define HEIGHT 22
+#define CELL_W 2
 #define INITIAL_LENGTH 3
 #define MAX_LEN (WIDTH * HEIGHT)
 
-#define BOARD_WIDTH (WIDTH + 2)
+#define BOARD_WIDTH (WIDTH * CELL_W + 2)
 #define BOARD_HEIGHT (HEIGHT + 2)
-#define WIN_LENGTH 79
+#define WIN_LENGTH 54
 
 struct Point {
     int x, y;

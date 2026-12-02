@@ -48,8 +48,8 @@ void draw_snake(const struct Snake *snake){
     int i;
 
     for(i=0; i < snake -> length; i++){
-        char ch = (i==0) ? HEAD_CHAR : BODY_CHAR;
-        mvaddch(board_top + 1 + snake -> body[i].y, board_left + 1 + snake -> body[i].x, ch);
+        const char *cell = (i==0) ? "@@" : "oo";
+        mvaddstr(board_top + 1 + snake -> body[i].y, board_left + 1 + snake -> body[i].x * CELL_W, cell);
     }
 
 }
@@ -135,7 +135,7 @@ void draw_board(const struct Snake *snake){
     draw_border();
     draw_snake(snake);
     
-    mvaddch(board_top + 1 + foodY, board_left + 1 + foodX, '*'); //Display the food. 
+    mvaddstr(board_top + 1 + foodY, board_left + 1 + foodX * CELL_W, "**"); //Display the food. 
     draw_hud(snake);
     // mvprintw(board_top + BOARD_HEIGHT + 1, board_left, "TEST");
     refresh();
@@ -189,7 +189,7 @@ int show_end_screen(const struct Snake *snake, int result){
 
     draw_board(snake);                       /* show the final frame */
     for(i = 0; i < 5; i++){                  /* blank a strip for the message */
-        mvhline(row - 1 + i, board_left + 1, ' ', WIDTH);
+        mvhline(row - 1 + i, board_left + 1, ' ', WIDTH * CELL_W);
     }
 
     snprintf(line, sizeof(line), "Final length: %d / %d", snake -> length, WIN_LENGTH);
@@ -264,11 +264,5 @@ int main (void){
 
 
     endwin();
-    //if(won){
-        //printf("You win!!!!! Length : %d \n", snake.length);
-    //}
-    //else{
-        //printf("GAME OVER !!! Length : %d \n", snake.length);
-    //}
     return 0;
 }
