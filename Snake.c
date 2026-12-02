@@ -43,8 +43,7 @@ void draw_snake(const struct Snake *snake){
 
     for(i=0; i < snake -> length; i++){
         char ch = (i==0) ? HEAD_CHAR : BODY_CHAR;
-        mvaddch(board_top + 1 + snake -> body[i].y, board_left + 1 +
-        snake -> body[i].x, ch);
+        mvaddch(board_top + 1 + snake -> body[i].y, board_left + 1 + snake -> body[i].x, ch);
     }
 
 }
@@ -92,6 +91,16 @@ void update_snake(struct Snake *snake){
 int hit_wall(const struct Snake *snake){
     return snake->body[0].x < 0 || snake -> body[0].x >= WIDTH ||
         snake -> body[0].y < 0 || snake -> body[0].y >= HEIGHT;
+}
+
+int hit_self(const struct Snake *snake){
+
+    for(int i=1; i<snake->length; i++){
+        if(snake->body[i].x == snake->body[0].x && snake->body[i].y == snake->body[0].y){
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void draw_border(void){
@@ -176,7 +185,7 @@ int main (void){
             grow_snake(&snake, old_tail);
             spawn_food(&snake);
         }
-        if(hit_wall(&snake)){
+        if(hit_wall(&snake) || hit_self(&snake)){
             running = 0;
         }
         if(check_win(&snake)){

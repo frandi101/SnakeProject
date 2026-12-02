@@ -3,7 +3,7 @@
 #ifndef GROWTH_H
 #define GROWTH_H
 
-#define WIDTH 55
+#define WIDTH 45
 #define HEIGHT 22
 #define INITIAL_LENGTH 3
 #define MAX_LEN (WIDTH * HEIGHT)
