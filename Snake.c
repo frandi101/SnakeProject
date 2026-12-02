@@ -3,6 +3,7 @@
 #include "growth.h"
 #include <stdlib.h>
 #include <time.h>
+#include <string.h>
 
 
 #define GAME_SPEED_MS 100
@@ -10,6 +11,11 @@
 #define BORDER '#'
 #define HEAD_CHAR '@'
 #define BODY_CHAR 'o'
+
+#define RESULT_QUIT 0
+#define RESULT_WIN 1
+#define RESULT_WALL 2
+#define RESULT_SELF 3
 
 int board_top = 0;
 int board_left = 0;
@@ -116,6 +122,13 @@ void draw_border(void){
     }
 
 }
+
+void draw_hud(const struct Snake *snake){
+    mvprintw(board_top + BOARD_HEIGHT, board_left, "Length : %d / %d", snake -> length, WIN_LENGTH);
+    mvprintw(board_top + BOARD_HEIGHT + 1, board_left, "Arrows/WASD : move   q: quit ");
+
+}
+
 /* This clears the screen and */
 void draw_board(const struct Snake *snake){
     erase();
@@ -123,6 +136,7 @@ void draw_board(const struct Snake *snake){
     draw_snake(snake);
     
     mvaddch(board_top + 1 + foodY, board_left + 1 + foodX, '*'); //Display the food. 
+    draw_hud(snake);
     // mvprintw(board_top + BOARD_HEIGHT + 1, board_left, "TEST");
     refresh();
 
@@ -152,17 +166,84 @@ void spawn_food(const struct Snake *snake){
             }
         }
     }while(on_snake);
-
-
 }
 
+void print_centered(int row, const char *text){
+    int col = board_left + (BOARD_WIDTH - (int)strlen(text)) / 2;
+    mvprintw(row, col, "%s", text);
+}
+
+int show_end_screen(const struct Snake *snake, int result){
+    char line[64];
+    const char *title;
+    int key, i;
+    int row = board_top + HEIGHT / 2 - 1;
+
+    if(result == RESULT_WIN){
+        title = "YOU WIN!";
+    } else if(result == RESULT_WALL){
+        title = "GAME OVER - you hit the wall";
+    } else {
+        title = "GAME OVER - you hit yourself";
+    }
+
+    draw_board(snake);                       /* show the final frame */
+    for(i = 0; i < 5; i++){                  /* blank a strip for the message */
+        mvhline(row - 1 + i, board_left + 1, ' ', WIDTH);
+    }
+
+    snprintf(line, sizeof(line), "Final length: %d / %d", snake -> length, WIN_LENGTH);
+    print_centered(row, title);
+    print_centered(row + 1, line);
+    print_centered(row + 3, "R: play again   Q: quit");
+    refresh();
+
+    nodelay(stdscr, FALSE);                  /* wait for a key press */
+    flushinp();                              /* ignore keys pressed mid-game */
+    do{
+        key = getch();
+    }while(key != 'r' && key != 'R' && key != 'q' && key != 'Q');
+    nodelay(stdscr, TRUE);                   /* back to non-blocking for the game */
+
+    return (key == 'r' || key == 'R');
+}
+
+int play_game(struct Snake *snake){
+    struct Point old_tail;
+    init_snake(snake);
+    spawn_food(snake);
+    while(1){
+        draw_board(snake);
+        napms(GAME_SPEED_MS);
+        if(!handle_input(snake)){
+            return RESULT_QUIT;
+        }
+        old_tail = snake ->body[snake -> length -1];
+        update_snake(snake);
+
+        if(snake -> body[0].x == foodX && snake -> body[0].y ==foodY){
+            grow_snake(snake, old_tail);
+            spawn_food(snake);
+        }
+        if(hit_wall(snake)){
+            return RESULT_WALL;
+        }
+        if(hit_self(snake)){
+            return RESULT_SELF;
+        }
+        if(check_win(snake)){
+            return RESULT_WIN;
+        }
+    }
+}
 
 
 int main (void){
 
     struct Snake snake;
-    int running = 1;
-    int won = 0;
+    //int running = 1;
+    //int won = 0;
+    int result;
     init_game();
 
     if(!setup_board()){
@@ -171,37 +252,23 @@ int main (void){
         return 1;
     }
 
-    init_snake(&snake);
-    spawn_food(&snake);
-
-    while(running){
-        draw_board(&snake);
-        napms(GAME_SPEED_MS);
-        running = handle_input(&snake);
-        struct Point old_tail = snake.body[snake.length - 1];
-        update_snake(&snake);
-
-        if(snake.body[0].x == foodX && snake.body[0].y == foodY){
-            grow_snake(&snake, old_tail);
-            spawn_food(&snake);
+    while(1){
+        result = play_game(&snake);
+        if(result == RESULT_QUIT){
+            break;
         }
-        if(hit_wall(&snake) || hit_self(&snake)){
-            running = 0;
+        if(!show_end_screen(&snake, result)){
+            break;
         }
-        if(check_win(&snake)){
-            won = 1;
-            running = 0;
-        }
-        //getch();
     }
 
 
     endwin();
-    if(won){
-        printf("You win!!!!! Length : %d \n", snake.length);
-    }
-    else{
-        printf("GAME OVER !!! Length : %d \n", snake.length);
-    }
+    //if(won){
+        //printf("You win!!!!! Length : %d \n", snake.length);
+    //}
+    //else{
+        //printf("GAME OVER !!! Length : %d \n", snake.length);
+    //}
     return 0;
 }
