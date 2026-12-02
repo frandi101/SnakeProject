@@ -29,6 +29,6 @@ struct Snake {
 
 void grow_snake(struct Snake *snake, struct Point oldTail);
 
-int checkWin(const struct Snake *snake);
+int check_win(const struct Snake *snake);
 
 #endif

@@ -1,6 +1,6 @@
 // Elerd Likaj
 // Snake movement and keyboard controls
-
+/*
 #include <ncurses.h>
 #include "snake.h"
 
@@ -65,5 +65,5 @@ case RIGHT:
 
   }
 
-}
+}*/
 

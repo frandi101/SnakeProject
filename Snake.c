@@ -5,14 +5,7 @@
 #include <time.h>
 
 
-#define WIDTH 55
-#define HEIGHT 22
-#define INITIAL_LENGTH 3
-#define MAX_LEN (WIDTH * HEIGHT)
 #define GAME_SPEED_MS 100
-
-#define BOARD_WIDTH (WIDTH + 2)
-#define BOARD_HEIGHT (HEIGHT + 2)
 
 #define BORDER '#'
 #define HEAD_CHAR '@'
@@ -20,20 +13,9 @@
 
 int board_top = 0;
 int board_left = 0;
-int foodX = 13;
-int foodY = 7;
+int foodX = 0;
+int foodY = 0;
 
-// struct Point {
-//     int x, y;
-// };
-
-// enum Direction{ UP, DOWN, LEFT, RIGHT };
-
-// struct Snake {
-//     struct Point body[MAX_LEN];
-//     int length;
-//     enum Direction dir;
-// };
 
 int setup_board(void){
 
@@ -137,13 +119,32 @@ void draw_board(const struct Snake *snake){
 
 }
 /*  */
-void init_game(){
+void init_game(void){
     initscr();
     cbreak();
     noecho();
     curs_set(0);
     keypad(stdscr, TRUE);
     nodelay(stdscr, TRUE);
+    srand(time(NULL));
+}
+
+void spawn_food(const struct Snake *snake){
+    int i, on_snake;
+
+    do{
+        foodX = rand() % WIDTH;
+        foodY = rand() % HEIGHT;
+        on_snake = 0;
+        for(i=0; i < snake -> length; i++){
+            if(snake -> body[i].x == foodX && snake -> body[i].y == foodY){
+                on_snake = 1;
+                break;
+            }
+        }
+    }while(on_snake);
+
+
 }
 
 
@@ -162,44 +163,36 @@ int main (void){
     }
 
     init_snake(&snake);
-    srand (time(NULL));
-    
+    spawn_food(&snake);
+
     while(running){
         draw_board(&snake);
         napms(GAME_SPEED_MS);
         running = handle_input(&snake);
-
-        struct Point oldTail = snake.body[snake.length - 1];
-        
+        struct Point old_tail = snake.body[snake.length - 1];
         update_snake(&snake);
+
+        if(snake.body[0].x == foodX && snake.body[0].y == foodY){
+            grow_snake(&snake, old_tail);
+            spawn_food(&snake);
+        }
         if(hit_wall(&snake)){
             running = 0;
         }
-        else if (snake.body[0].x == foodX && snake.body[0].y == foodY) {
-
-            grow_snake(&snake, oldTail);
-
-            if(checkWin(&snake)) {
-                won = 1;
-                running = 0;
-        }
-
-            else {
-                foodX = rand() % WIDTH;
-                foodY = rand() % HEIGHT;
-            }
-
+        if(check_win(&snake)){
+            won = 1;
+            running = 0;
         }
         //getch();
     }
 
 
     endwin();
-        if (won) {
-            printf("Congrats! You survived for 25seconds!\n");
-        }
-        else {
-                printf("GameOver\n");
-        }
+    if(won){
+        printf("You win!!!!! Length : %d \n", snake.length);
+    }
+    else{
+        printf("GAME OVER !!! Length : %d \n", snake.length);
+    }
     return 0;
 }
